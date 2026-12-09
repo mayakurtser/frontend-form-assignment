@@ -1,11 +1,26 @@
 import { CheckIcon } from '@heroicons/react/24/solid';
-import { getStepStatus, STEPS } from '../step-config';
 
-export function ProgressSteps({ currentStep }: { currentStep: number }) {
+export type ProgressStep = { id: string; name: string };
+
+type StepStatus = 'complete' | 'current' | 'upcoming';
+
+function getStepStatus(index: number, currentStep: number): StepStatus {
+  if (index < currentStep) return 'complete';
+  if (index === currentStep) return 'current';
+  return 'upcoming';
+}
+
+export function ProgressSteps({
+  steps,
+  currentStep,
+}: {
+  steps: readonly ProgressStep[];
+  currentStep: number;
+}) {
   return (
     <nav aria-label="Progress">
       <ol className="divide-y divide-gray-300 rounded-md border border-gray-300 md:flex md:divide-y-0 dark:divide-white/15 dark:border-white/15">
-        {STEPS.map((step, stepIdx) => {
+        {steps.map((step, stepIdx) => {
           const status = getStepStatus(stepIdx, currentStep);
 
           return (
@@ -53,7 +68,7 @@ export function ProgressSteps({ currentStep }: { currentStep: number }) {
                 </div>
               )}
 
-              {stepIdx !== STEPS.length - 1 ? (
+              {stepIdx !== steps.length - 1 ? (
                 // Arrow separator for md screens and up
                 <div
                   aria-hidden="true"

@@ -32,7 +32,7 @@ function App() {
   return (
     <div className="px-4 sm:px-6 lg:px-8 flex items-center justify-center w-full p-8">
       <div className="w-2xl">
-        <ProgressSteps currentStep={currentStep} />
+        <ProgressSteps steps={STEPS} currentStep={currentStep} />
         <form
           onSubmit={handleSubmit}
           className="bg-white mt-8 w-full shadow-xs outline outline-gray-900/5 sm:rounded-xl md:col-span-2 dark:bg-gray-800/50 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
