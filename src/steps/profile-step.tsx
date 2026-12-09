@@ -1,11 +1,10 @@
-import { useFormContext } from 'react-hook-form';
 import { Description, Field, Label } from '../components/fieldset';
 import { Input } from '../components/input';
 import { Textarea } from '../components/textarea';
-import type { FormValues } from '../form-values';
+import { FieldError, useFieldProps } from './form-field';
 
 export function ProfileStep() {
-  const { register } = useFormContext<FormValues>();
+  const field = useFieldProps();
 
   return (
     <div className="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
@@ -14,18 +13,20 @@ export function ProfileStep() {
           <Label htmlFor="username">Username</Label>
           <Input
             id="username"
-            {...register('username')}
+            {...field('username')}
             type="text"
             placeholder="janesmith"
           />
+          <FieldError name="username" />
         </Field>
       </div>
 
       <div className="col-span-full">
         <Field>
           <Label htmlFor="about">About</Label>
-          <Textarea id="about" {...register('about')} rows={3} />
+          <Textarea id="about" {...field('about')} rows={3} />
           <Description>Write a few sentences about yourself.</Description>
+          <FieldError name="about" />
         </Field>
       </div>
     </div>

@@ -4,24 +4,33 @@ export type ProgressStep = { id: string; name: string };
 
 type StepStatus = 'complete' | 'current' | 'upcoming';
 
-function getStepStatus(index: number, currentStep: number): StepStatus {
-  if (index < currentStep) return 'complete';
+function getStepStatus(
+  index: number,
+  currentStep: number,
+  furthestStep: number,
+): StepStatus {
   if (index === currentStep) return 'current';
+  // Every step before the furthest one reached has been completed, even
+  // after the user goes back to an earlier step.
+  if (index < furthestStep) return 'complete';
   return 'upcoming';
 }
 
 export function ProgressSteps({
   steps,
   currentStep,
+  furthestStep = currentStep,
 }: {
   steps: readonly ProgressStep[];
   currentStep: number;
+  /** Highest step index the user has reached; defaults to `currentStep`. */
+  furthestStep?: number;
 }) {
   return (
     <nav aria-label="Progress">
       <ol className="divide-y divide-gray-300 rounded-md border border-gray-300 md:flex md:divide-y-0 dark:divide-white/15 dark:border-white/15">
         {steps.map((step, stepIdx) => {
-          const status = getStepStatus(stepIdx, currentStep);
+          const status = getStepStatus(stepIdx, currentStep, furthestStep);
 
           return (
             <li key={step.name} className="relative md:flex md:flex-1">

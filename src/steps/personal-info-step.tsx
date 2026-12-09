@@ -1,10 +1,9 @@
-import { useFormContext } from 'react-hook-form';
 import { Field, Label } from '../components/fieldset';
 import { Input } from '../components/input';
-import type { FormValues } from '../form-values';
+import { FieldError, useFieldProps } from './form-field';
 
 export function PersonalInfoStep() {
-  const { register } = useFormContext<FormValues>();
+  const field = useFieldProps();
 
   return (
     <div className="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
@@ -13,10 +12,11 @@ export function PersonalInfoStep() {
           <Label htmlFor="first-name">First name</Label>
           <Input
             id="first-name"
-            {...register('first-name')}
+            {...field('first-name')}
             type="text"
             autoComplete="given-name"
           />
+          <FieldError name="first-name" />
         </Field>
       </div>
       <div className="sm:col-span-3">
@@ -24,10 +24,11 @@ export function PersonalInfoStep() {
           <Label htmlFor="last-name">Last name</Label>
           <Input
             id="last-name"
-            {...register('last-name')}
+            {...field('last-name')}
             type="text"
             autoComplete="family-name"
           />
+          <FieldError name="last-name" />
         </Field>
       </div>
 
@@ -36,10 +37,11 @@ export function PersonalInfoStep() {
           <Label htmlFor="email">Email address</Label>
           <Input
             id="email"
-            {...register('email')}
+            {...field('email')}
             type="email"
             autoComplete="email"
           />
+          <FieldError name="email" />
         </Field>
       </div>
     </div>
