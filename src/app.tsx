@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { type FormEvent, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { Button } from './components/button';
 import { ProgressSteps } from './components/progress-steps';
-import { DEFAULT_VALUES, type FormValues } from './form-values';
+import { DEFAULT_VALUES, type FormValues, formSchema } from './form-values';
 import { STEPS } from './step-config';
 import { AddressStep } from './steps/address-step';
 import { PersonalInfoStep } from './steps/personal-info-step';
@@ -14,23 +15,44 @@ const LAST_STEP = STEPS.length - 1;
 function App() {
   // Values live in the form instance, so they survive a step's fields
   // unmounting when the user moves to another step.
-  const form = useForm<FormValues>({ defaultValues: DEFAULT_VALUES });
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: DEFAULT_VALUES,
+    // Show a field's error once the user leaves it, then re-check on every
+    // change so the message clears as soon as the value is fixed.
+    mode: 'onTouched',
+  });
   const [currentStep, setCurrentStep] = useState(0);
   const isFirstStep = currentStep === 0;
   const isLastStep = currentStep === LAST_STEP;
   const CurrentStepScreen = STEP_SCREENS[currentStep];
 
   const goToPrevious = () => setCurrentStep((step) => Math.max(step - 1, 0));
-  const goToNext = () =>
-    setCurrentStep((step) => Math.min(step + 1, LAST_STEP));
 
-  const onSubmit = (data: FormValues) => {
-    // Pressing Enter on an earlier step moves forward instead of submitting.
-    if (!isLastStep) {
-      goToNext();
+  // Only the current step's fields are checked, so later steps don't block
+  // progress. Errors appear inline and focus moves to the first invalid field.
+  const goToNext = async () => {
+    const isStepValid = await form.trigger(STEPS[currentStep].fields, {
+      shouldFocus: true,
+    });
+    if (isStepValid) {
+      setCurrentStep((step) => Math.min(step + 1, LAST_STEP));
+    }
+  };
+
+  const submitForm = form.handleSubmit((data) => {
+    console.log(data);
+  });
+
+  // Pressing Enter on an earlier step behaves like Next; only the last step
+  // validates the whole form and submits.
+  const handleFormSubmit = (event: FormEvent<HTMLFormElement>) => {
+    if (isLastStep) {
+      submitForm(event);
       return;
     }
-    console.log(data);
+    event.preventDefault();
+    goToNext();
   };
 
   return (
@@ -39,7 +61,8 @@ function App() {
         <ProgressSteps steps={STEPS} currentStep={currentStep} />
         <FormProvider {...form}>
           <form
-            onSubmit={form.handleSubmit(onSubmit)}
+            noValidate
+            onSubmit={handleFormSubmit}
             className="bg-white mt-8 w-full shadow-xs outline outline-gray-900/5 sm:rounded-xl md:col-span-2 dark:bg-gray-800/50 dark:shadow-none dark:-outline-offset-1 dark:outline-white/10"
           >
             <div className="px-4 py-6 sm:p-8">

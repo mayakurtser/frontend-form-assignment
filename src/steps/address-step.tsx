@@ -1,11 +1,10 @@
-import { useFormContext } from 'react-hook-form';
 import { Field, Label } from '../components/fieldset';
 import { Input } from '../components/input';
 import { Select } from '../components/select';
-import type { FormValues } from '../form-values';
+import { FieldError, useFieldProps } from './form-field';
 
 export function AddressStep() {
-  const { register } = useFormContext<FormValues>();
+  const field = useFieldProps();
 
   return (
     <div className="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
@@ -14,13 +13,15 @@ export function AddressStep() {
           <Label htmlFor="country">Country</Label>
           <Select
             id="country"
-            {...register('country')}
+            {...field('country')}
             autoComplete="country-name"
           >
+            <option value="">Select a country</option>
             <option>United States</option>
             <option>Canada</option>
             <option>Mexico</option>
           </Select>
+          <FieldError name="country" />
         </Field>
       </div>
 
@@ -29,10 +30,11 @@ export function AddressStep() {
           <Label htmlFor="street-address">Street address</Label>
           <Input
             id="street-address"
-            {...register('street-address')}
+            {...field('street-address')}
             type="text"
             autoComplete="street-address"
           />
+          <FieldError name="street-address" />
         </Field>
       </div>
 
@@ -41,10 +43,11 @@ export function AddressStep() {
           <Label htmlFor="city">City</Label>
           <Input
             id="city"
-            {...register('city')}
+            {...field('city')}
             type="text"
             autoComplete="address-level2"
           />
+          <FieldError name="city" />
         </Field>
       </div>
 
@@ -53,10 +56,11 @@ export function AddressStep() {
           <Label htmlFor="region">State / Province</Label>
           <Input
             id="region"
-            {...register('region')}
+            {...field('region')}
             type="text"
             autoComplete="address-level1"
           />
+          <FieldError name="region" />
         </Field>
       </div>
 
@@ -65,10 +69,11 @@ export function AddressStep() {
           <Label htmlFor="postal-code">ZIP / Postal code</Label>
           <Input
             id="postal-code"
-            {...register('postal-code')}
+            {...field('postal-code')}
             type="text"
             autoComplete="postal-code"
           />
+          <FieldError name="postal-code" />
         </Field>
       </div>
     </div>
