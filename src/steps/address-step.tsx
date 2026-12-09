@@ -1,14 +1,22 @@
+import { useFormContext } from 'react-hook-form';
 import { Field, Label } from '../components/fieldset';
 import { Input } from '../components/input';
 import { Select } from '../components/select';
+import type { FormValues } from '../form-values';
 
 export function AddressStep() {
+  const { register } = useFormContext<FormValues>();
+
   return (
     <div className="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
       <div className="sm:col-span-3">
         <Field>
           <Label htmlFor="country">Country</Label>
-          <Select id="country" name="country" autoComplete="country-name">
+          <Select
+            id="country"
+            {...register('country')}
+            autoComplete="country-name"
+          >
             <option>United States</option>
             <option>Canada</option>
             <option>Mexico</option>
@@ -21,7 +29,7 @@ export function AddressStep() {
           <Label htmlFor="street-address">Street address</Label>
           <Input
             id="street-address"
-            name="street-address"
+            {...register('street-address')}
             type="text"
             autoComplete="street-address"
           />
@@ -33,7 +41,7 @@ export function AddressStep() {
           <Label htmlFor="city">City</Label>
           <Input
             id="city"
-            name="city"
+            {...register('city')}
             type="text"
             autoComplete="address-level2"
           />
@@ -45,7 +53,7 @@ export function AddressStep() {
           <Label htmlFor="region">State / Province</Label>
           <Input
             id="region"
-            name="region"
+            {...register('region')}
             type="text"
             autoComplete="address-level1"
           />
@@ -57,7 +65,7 @@ export function AddressStep() {
           <Label htmlFor="postal-code">ZIP / Postal code</Label>
           <Input
             id="postal-code"
-            name="postal-code"
+            {...register('postal-code')}
             type="text"
             autoComplete="postal-code"
           />
