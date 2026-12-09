@@ -1,9 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type FormEvent, useState } from 'react';
+import { type FormEvent, type MouseEvent, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { Button } from './components/button';
 import { ProgressSteps } from './components/progress-steps';
-import { DEFAULT_VALUES, type FormValues, formSchema } from './form-values';
+import {
+  DEFAULT_VALUES,
+  type FieldName,
+  type FormValues,
+  formSchema,
+} from './form-values';
 import { STEPS } from './step-config';
 import { AddressStep } from './steps/address-step';
 import { PersonalInfoStep } from './steps/personal-info-step';
@@ -11,6 +16,11 @@ import { ProfileStep } from './steps/profile-step';
 
 const STEP_SCREENS = [ProfileStep, PersonalInfoStep, AddressStep];
 const LAST_STEP = STEPS.length - 1;
+
+// Footer buttons keep focus in the current field on mousedown. Otherwise the
+// field blurs first, its error line appears or disappears, the footer jumps,
+// and the mouseup lands off the button so the click is lost.
+const keepFieldFocus = (event: MouseEvent) => event.preventDefault();
 
 function App() {
   // Values live in the form instance, so they survive a step's fields
@@ -23,23 +33,43 @@ function App() {
     mode: 'onTouched',
   });
   const [currentStep, setCurrentStep] = useState(0);
+  // Highest step reached, so the progress bar keeps earlier steps complete
+  // when the user goes back.
+  const [furthestStep, setFurthestStep] = useState(0);
   const isFirstStep = currentStep === 0;
   const isLastStep = currentStep === LAST_STEP;
   const CurrentStepScreen = STEP_SCREENS[currentStep];
 
-  const goToPrevious = () => setCurrentStep((step) => Math.max(step - 1, 0));
+  const goToPrevious = () => setCurrentStep(Math.max(currentStep - 1, 0));
+
+  // `trigger` shows errors but doesn't mark fields as touched, and in
+  // 'onTouched' mode only touched fields re-check while typing. Touching them
+  // lets an error from a blocked Next clear as soon as the value is fixed.
+  const markTouched = (fields: readonly FieldName[]) => {
+    for (const name of fields) {
+      form.setValue(name, form.getValues(name), { shouldTouch: true });
+    }
+  };
 
   // Only the current step's fields are checked, so later steps don't block
   // progress. Errors appear inline and focus moves to the first invalid field.
   const goToNext = async () => {
-    const isStepValid = await form.trigger(STEPS[currentStep].fields, {
-      shouldFocus: true,
-    });
-    if (isStepValid) {
-      setCurrentStep((step) => Math.min(step + 1, LAST_STEP));
+    const { fields } = STEPS[currentStep];
+    const isStepValid = await form.trigger(fields, { shouldFocus: true });
+    if (!isStepValid) {
+      markTouched(fields);
+      return;
     }
+    // Based on the step this call started on, so overlapping calls can't
+    // skip a step's validation.
+    const nextStep = Math.min(currentStep + 1, LAST_STEP);
+    setCurrentStep(nextStep);
+    setFurthestStep(Math.max(furthestStep, nextStep));
   };
 
+  // Earlier steps were already validated on Next, and `step-config.ts` fails
+  // the build if a field isn't on any step, so errors here are always on the
+  // current (last) step.
   const submitForm = form.handleSubmit((data) => {
     console.log(data);
   });
@@ -58,7 +88,11 @@ function App() {
   return (
     <div className="px-4 sm:px-6 lg:px-8 flex items-center justify-center w-full p-8">
       <div className="w-2xl">
-        <ProgressSteps steps={STEPS} currentStep={currentStep} />
+        <ProgressSteps
+          steps={STEPS}
+          currentStep={currentStep}
+          furthestStep={furthestStep}
+        />
         <FormProvider {...form}>
           <form
             noValidate
@@ -71,14 +105,24 @@ function App() {
 
             <div className="flex items-center justify-end gap-x-6 border-t border-gray-900/10 px-4 py-4 sm:px-8 dark:border-white/10">
               {!isFirstStep && (
-                <Button type="button" plain onClick={goToPrevious}>
+                <Button
+                  type="button"
+                  plain
+                  onMouseDown={keepFieldFocus}
+                  onClick={goToPrevious}
+                >
                   Previous
                 </Button>
               )}
               {/* Distinct keys stop React from reusing the Next button as Submit,
                 which would submit the form on the same click. */}
               {isLastStep ? (
-                <Button key="submit" type="submit" color="indigo">
+                <Button
+                  key="submit"
+                  type="submit"
+                  color="indigo"
+                  onMouseDown={keepFieldFocus}
+                >
                   Submit
                 </Button>
               ) : (
@@ -86,6 +130,7 @@ function App() {
                   key="next"
                   type="button"
                   color="indigo"
+                  onMouseDown={keepFieldFocus}
                   onClick={goToNext}
                 >
                   Next

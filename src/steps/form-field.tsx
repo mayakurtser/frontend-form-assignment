@@ -25,5 +25,9 @@ export function FieldError({ name }: { name: FieldName }) {
   } = useFormContext<FormValues>();
   const message = errors[name]?.message;
 
-  return message ? <ErrorMessage>{message}</ErrorMessage> : null;
+  // `Field` only spaces an error that directly follows the control, so set the
+  // gap here too; it also covers an error below a description (e.g. About).
+  return message ? (
+    <ErrorMessage className="mt-3">{message}</ErrorMessage>
+  ) : null;
 }
