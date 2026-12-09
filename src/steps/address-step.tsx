@@ -1,10 +1,15 @@
+import { useFormContext } from 'react-hook-form';
+import { COUNTRIES } from '../cities';
 import { Field, Label } from '../components/fieldset';
 import { Input } from '../components/input';
 import { Select } from '../components/select';
+import type { FormValues } from '../form-values';
 import { FieldError, useFieldProps } from './form-field';
 
 export function AddressStep() {
   const field = useFieldProps();
+  const { getValues, trigger } = useFormContext<FormValues>();
+  const countryProps = field('country');
 
   return (
     <div className="grid max-w-2xl grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-6">
@@ -13,13 +18,20 @@ export function AddressStep() {
           <Label htmlFor="country">Country</Label>
           <Select
             id="country"
-            {...field('country')}
+            {...countryProps}
             autoComplete="country-name"
+            // The form only re-checks the field that changed, so a typed city
+            // would keep its old result after the country changes. Skipped
+            // while city is empty so "required" doesn't show up early.
+            onChange={async (event) => {
+              await countryProps.onChange(event);
+              if (getValues('city')) trigger('city');
+            }}
           >
             <option value="">Select a country</option>
-            <option>United States</option>
-            <option>Canada</option>
-            <option>Mexico</option>
+            {COUNTRIES.map((country) => (
+              <option key={country}>{country}</option>
+            ))}
           </Select>
           <FieldError name="country" />
         </Field>
