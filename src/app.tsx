@@ -72,6 +72,9 @@ function App() {
   // current (last) step.
   const submitForm = form.handleSubmit((data) => {
     console.log(data);
+    // A valid submit completes the last step too, so it stays marked
+    // complete if the user goes back afterwards.
+    setFurthestStep(STEPS.length);
   });
 
   // Pressing Enter on an earlier step behaves like Next; only the last step
